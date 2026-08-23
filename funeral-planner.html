@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenity — Funeral Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F4EF;
+    --warm-white: #FDFCFA;
+    --stone: #8C8780;
+    --slate: #4A4845;
+    --charcoal: #2C2A28;
+    --sage: #7A8C7E;
+    --sage-light: #EEF2EF;
+    --dust: #C4BEB6;
+    --border: rgba(44,42,40,0.1);
+    --border-mid: rgba(44,42,40,0.18);
+    --red-soft: #C0574A;
+    --red-bg: #FBF0EE;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Header */
+  header {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--charcoal);
+    letter-spacing: 0.04em;
+  }
+
+  .logo span { color: var(--stone); font-style: italic; }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .progress-pill {
+    font-size: 12px;
+    color: var(--stone);
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-weight: 400;
+  }
+
+  .progress-pill strong { color: var(--charcoal); font-weight: 500; }
+
+  /* Layout */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 4rem;
+  }
+
+  .page-intro {
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .page-intro h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--charcoal);
+    margin-bottom: 0.5rem;
+  }
+
+  .page-intro p {
+    font-size: 14px;
+    color: var(--stone);
+    max-width: 520px;
+    line-height: 1.7;
+  }
+
+  /* Overall progress bar */
+  .overall-progress {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 2rem;
+  }
+
+  .prog-bar-wrap {
+    flex: 1;
+    height: 3px;
+    background: var(--dust);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .prog-bar-fill {
+    height: 3px;
+    background: var(--sage);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .prog-label {
+    font-size: 12px;
+    color: var(--stone);
+    white-space: nowrap;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  /* Budget panel */
+  .budget-panel {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+  }
+
+  .budget-stat { }
+
+  .budget-stat label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 5px;
+  }
+
+  .budget-amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--charcoal);
+    line-height: 1;
+  }
+
+  .budget-amount.over { color: var(--red-soft); }
+
+  .budget-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .budget-input-group label {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--stone);
+  }
+
+  .budget-input-group input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--charcoal);
+    border: 1px solid var(--border-mid);
+    background: var(--cream);
+    border-radius: 6px;
+    padding: 7px 10px;
+    width: 120px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .budget-input-group input:focus { border-color: var(--sage); }
+
+  /* Sections */
+  .section {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .section:hover { border-color: var(--border-mid); }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    user-select: none;
+    gap: 12px;
+  }
+
+  .section-header:hover { background: rgba(44,42,40,0.02); }
+
+  .section-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .section-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--charcoal);
+  }
+
+  .section-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mini-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mini-bar {
+    width: 60px;
+    height: 3px;
+    background: var(--dust);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 3px;
+    background: var(--sage);
+    border-radius: 2px;
+    transition: width 0.4s;
+  }
+
+  .mini-count {
+    font-size: 12px;
+    color: var(--stone);
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .chevron-icon {
+    width: 16px;
+    height: 16px;
+    stroke: var(--stone);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+
+  .chevron-icon.open { transform: rotate(180deg); }
+
+  /* Task list */
+  .task-list {
+    border-top: 1px solid var(--border);
+  }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 1.25rem;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .task-item:last-child { border-bottom: none; }
+  .task-item:hover { background: rgba(44,42,40,0.018); }
+
+  .task-checkbox {
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--dust);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s;
+    background: transparent;
+  }
+
+  .task-checkbox:hover { border-color: var(--sage); }
+
+  .task-checkbox.checked {
+    background: var(--sage);
+    border-color: var(--sage);
+  }
+
+  .task-checkbox.checked svg { opacity: 1; }
+
+  .task-checkbox svg {
+    width: 10px;
+    height: 10px;
+    stroke: white;
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .task-content { flex: 1; min-width: 0; }
+
+  .task-name {
+    font-size: 13px;
+    color: var(--charcoal);
+    line-height: 1.4;
+    transition: color 0.2s;
+  }
+
+  .task-name.done {
+    color: var(--dust);
+    text-decoration: line-through;
+  }
+
+  .task-hint {
+    font-size: 11px;
+    color: var(--stone);
+    margin-top: 2px;
+    opacity: 0.8;
+  }
+
+  .task-cost {
+    font-size: 12px;
+    color: var(--stone);
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+  }
+
+  /* Notes */
+  .notes-area {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .notes-area label {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 10px;
+  }
+
+  .notes-area textarea {
+    width: 100%;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--charcoal);
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    height: 88px;
+    line-height: 1.7;
+    color: var(--slate);
+  }
+
+  .notes-area textarea::placeholder {
+    color: var(--dust);
+    font-style: italic;
+  }
+
+  /* Print button */
+  .footer-actions {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid var(--border-mid);
+    background: transparent;
+    color: var(--slate);
+    transition: all 0.15s;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+  }
+
+  .btn:hover { background: var(--cream); border-color: var(--stone); }
+
+  .btn.primary {
+    background: var(--charcoal);
+    color: var(--cream);
+    border-color: var(--charcoal);
+  }
+
+  .btn.primary:hover { background: var(--slate); border-color: var(--slate); }
+
+  /* Animations */
+  .section { animation: fadeUp 0.3s ease both; }
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media print {
+    header { position: static; }
+    .btn { display: none; }
+    body { background: white; }
+    .section, .budget-panel, .notes-area { break-inside: avoid; }
+  }
+
+  @media (max-width: 600px) {
+    .budget-panel { grid-template-columns: 1fr 1fr; }
+    .budget-input-group { grid-column: 1 / -1; }
+    .budget-input-group input { width: 100%; }
+    .container { padding: 1.5rem 1rem 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Serenity <span>Planner</span></div>
+  <div class="header-right">
+    <div class="progress-pill" id="headerProgress"><strong>0</strong> of <strong>0</strong> tasks complete</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="page-intro">
+    <h1>Funeral planning guide</h1>
+    <p>A gentle, step-by-step tool to help your family navigate arrangements with clarity and care. Work through each section at your own pace.</p>
+  </div>
+
+  <div class="overall-progress">
+    <div class="prog-bar-wrap">
+      <div class="prog-bar-fill" id="overallBar"></div>
+    </div>
+    <div class="prog-label" id="overallLabel">0% complete</div>
+  </div>
+
+  <!-- Budget -->
+  <div class="budget-panel">
+    <div class="budget-stat">
+      <label>Total budget</label>
+      <div class="budget-amount" id="budgetAmt">€5,000</div>
+    </div>
+    <div class="budget-stat">
+      <label>Estimated cost</label>
+      <div class="budget-amount" id="costAmt">€0</div>
+    </div>
+    <div class="budget-stat">
+      <label>Remaining</label>
+      <div class="budget-amount" id="remainAmt">€5,000</div>
+    </div>
+    <div class="budget-input-group">
+      <label>Set budget (€)</label>
+      <input type="number" id="budgetInput" value="5000" min="0" step="100">
+    </div>
+  </div>
+
+  <!-- Sections rendered here -->
+  <div id="sections"></div>
+
+  <!-- Notes -->
+  <div class="notes-area">
+    <label>Notes &amp; special wishes</label>
+    <textarea placeholder="Record any special requests, music choices, readings, cultural traditions, or family notes here…"></textarea>
+  </div>
+
+  <div class="footer-actions">
+    <button class="btn" onclick="window.print()">Print / save PDF</button>
+    <button class="btn primary" onclick="resetAll()">Reset all</button>
+  </div>
+
+</div>
+
+<script>
+const SECTIONS = [
+  {
+    id: 'immediate',
+    label: 'Immediate steps',
+    color: '#C0574A',
+    tasks: [
+      { name: 'Obtain the death certificate', hint: 'Usually issued by the attending doctor or hospital', cost: 0 },
+      { name: 'Contact a funeral home or director', hint: 'Compare at least 2–3 providers before deciding', cost: 0 },
+      { name: 'Notify immediate family members', hint: '', cost: 0 },
+      { name: 'Secure the home and personal belongings', hint: '', cost: 0 },
+      { name: 'Arrange care for dependants or pets', hint: '', cost: 0 },
+    ]
+  },
+  {
+    id: 'arrangements',
+    label: 'Funeral arrangements',
+    color: '#4A4845',
+    tasks: [
+      { name: 'Choose between burial or cremation', hint: '', cost: 0 },
+      { name: 'Select a casket or urn', hint: '', cost: 800 },
+      { name: 'Book the ceremony venue', hint: 'Church, chapel, funeral home, or outdoor space', cost: 400 },
+      { name: 'Confirm date and time of service', hint: '', cost: 0 },
+      { name: 'Arrange transportation (hearse, family cars)', hint: '', cost: 350 },
+      { name: 'Order flowers and floral tributes', hint: '', cost: 200 },
+      { name: 'Arrange graveside or cremation service', hint: '', cost: 0 },
+    ]
+  },
+  {
+    id: 'ceremony',
+    label: 'Ceremony planning',
+    color: '#7A8C7E',
+    tasks: [
+      { name: 'Choose readings, prayers, or poems', hint: '', cost: 0 },
+      { name: 'Select music and hymns', hint: '', cost: 0 },
+      { name: 'Write or commission an obituary', hint: '', cost: 0 },
+      { name: 'Invite eulogists and confirm speakers', hint: '', cost: 0 },
+      { name: 'Design and print order of service', hint: '', cost: 120 },
+      { name: 'Plan reception or wake', hint: 'Catering, venue, guest count', cost: 300 },
+      { name: 'Arrange a memorial photo display', hint: '', cost: 0 },
+    ]
+  },
+  {
+    id: 'legal',
+    label: 'Legal &amp; financial',
+    color: '#8C8780',
+    tasks: [
+      { name: 'Locate the will and last wishes', hint: '', cost: 0 },
+      { name: 'Notify employer and relevant government agencies', hint: 'Social security, pension provider', cost: 0 },
+      { name: 'Contact banks and financial institutions', hint: '', cost: 0 },
+      { name: 'Cancel subscriptions and memberships', hint: 'Phone, streaming, clubs, utilities', cost: 0 },
+      { name: 'Arrange probate if required', hint: 'May require a solicitor or notary', cost: 0 },
+      { name: 'Settle outstanding debts and taxes', hint: '', cost: 0 },
+    ]
+  },
+  {
+    id: 'notifications',
+    label: 'Notifications &amp; aftercare',
+    color: '#B8A98C',
+    tasks: [
+      { name: 'Notify extended family and close friends', hint: '', cost: 0 },
+      { name: 'Place death notice in local newspaper', hint: '', cost: 150 },
+      { name: 'Post an online obituary or tribute page', hint: '', cost: 0 },
+      { name: 'Notify religious community, clubs or associations', hint: '', cost: 0 },
+      { name: 'Send thank-you notes after the service', hint: '', cost: 40 },
+      { name: 'Organise the return of personal effects', hint: '', cost: 0 },
+    ]
+  }
+];
+
+let checked = {};
+let open = { immediate: true };
+
+function fmt(n) {
+  return '€' + n.toLocaleString('en');
+}
+
+function getBudget() {
+  return parseInt(document.getElementById('budgetInput').value) || 0;
+}
+
+function getTotalCost() {
+  return SECTIONS.reduce((sum, s) =>
+    sum + s.tasks.reduce((ts, t) => ts + (checked[s.id + '_' + t.name] ? t.cost : 0), 0), 0);
+}
+
+function updateStats() {
+  let total = 0, done = 0;
+  SECTIONS.forEach(s => s.tasks.forEach(t => {
+    total++;
+    if (checked[s.id + '_' + t.name]) done++;
+  }));
+
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('overallBar').style.width = pct + '%';
+  document.getElementById('overallLabel').textContent = pct + '% complete';
+  document.getElementById('headerProgress').innerHTML =
+    `<strong>${done}</strong> of <strong>${total}</strong> tasks complete`;
+
+  const budget = getBudget();
+  const cost = getTotalCost();
+  const remain = budget - cost;
+  document.getElementById('budgetAmt').textContent = fmt(budget);
+  document.getElementById('costAmt').textContent = fmt(cost);
+  const remEl = document.getElementById('remainAmt');
+  remEl.textContent = fmt(remain);
+  remEl.className = 'budget-amount' + (remain < 0 ? ' over' : '');
+}
+
+function toggleTask(sid, tname) {
+  const key = sid + '_' + tname;
+  checked[key] = !checked[key];
+  render();
+}
+
+function toggleSection(sid) {
+  open[sid] = !open[sid];
+  render();
+}
+
+function render() {
+  const container = document.getElementById('sections');
+  container.innerHTML = SECTIONS.map(s => {
+    const total = s.tasks.length;
+    const done = s.tasks.filter(t => checked[s.id + '_' + t.name]).length;
+    const isOpen = !!open[s.id];
+    const pct = total ? Math.round(done / total * 100) : 0;
+
+    const taskRows = s.tasks.map(t => {
+      const key = s.id + '_' + t.name;
+      const isDone = !!checked[key];
+      const safeName = t.name.replace(/'/g, "\\'").replace(/&amp;/g, 'and');
+      return `<div class="task-item">
+        <div class="task-checkbox${isDone ? ' checked' : ''}" onclick="toggleTask('${s.id}','${safeName}')">
+          <svg viewBox="0 0 10 10"><polyline points="1.5,5 3.5,7.5 8.5,2.5"/></svg>
+        </div>
+        <div class="task-content">
+          <div class="task-name${isDone ? ' done' : ''}">${t.name}</div>
+          ${t.hint ? `<div class="task-hint">${t.hint}</div>` : ''}
+        </div>
+        ${t.cost > 0 ? `<div class="task-cost">${fmt(t.cost)}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    return `<div class="section">
+      <div class="section-header" onclick="toggleSection('${s.id}')">
+        <div class="section-left">
+          <div class="section-dot" style="background:${s.color}"></div>
+          <div class="section-title">${s.label}</div>
+        </div>
+        <div class="section-right">
+          <div class="mini-progress">
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+            <div class="mini-count">${done}/${total}</div>
+          </div>
+          <svg class="chevron-icon${isOpen ? ' open' : ''}" viewBox="0 0 16 16">
+            <polyline points="3,5 8,11 13,5"/>
+          </svg>
+        </div>
+      </div>
+      ${isOpen ? `<div class="task-list">${taskRows}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  updateStats();
+}
+
+document.getElementById('budgetInput').addEventListener('input', () => {
+  updateStats();
+});
+
+function resetAll() {
+  if (confirm('Reset all progress? This cannot be undone.')) {
+    checked = {};
+    open = { immediate: true };
+    document.querySelector('.notes-area textarea').value = '';
+    render();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
